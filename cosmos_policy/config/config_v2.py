@@ -114,6 +114,13 @@ def make_config_v2():
     from cosmos_policy.config.experiment.cosmos_policy_experiment_configs import register_configs as rc
 
     rc()
+
+    # Register YAM cube-stacking experiment configs (must run after the upstream
+    # libero/ALOHA configs since it inherits from cosmos_predict2_2b_480p_libero).
+    from cosmos_policy.config.experiment.yam_cube_stacking_configs import register_configs as _register_yam
+
+    _register_yam()
+
     from cosmos_policy.config.callbacks import register_configs as rc
 
     rc()
