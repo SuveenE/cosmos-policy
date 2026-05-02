@@ -121,6 +121,15 @@ def make_config_v2():
 
     _register_yam()
 
+    # Register Linearbot (15-DOF: bimanual YAM + linear rail) experiment configs.
+    # Same architecture chain as YAM, but ACTION_DIM/PROPRIO_DIM = 15 — that's
+    # picked up automatically by `cosmos_policy/constants.py` because the
+    # experiment names contain "linearbot", which triggers the LINEARBOT branch
+    # of detect_robot_platform().
+    from cosmos_policy.config.experiment.linearbot_microwave_configs import register_configs as _register_linearbot
+
+    _register_linearbot()
+
     from cosmos_policy.config.callbacks import register_configs as rc
 
     rc()

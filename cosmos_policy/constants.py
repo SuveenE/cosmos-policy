@@ -43,12 +43,33 @@ ALOHA_CONSTANTS = {
     "PROPRIO_DIM": 14,
 }
 
+# Linearbot = bimanual YAM (2x7-DOF arms) + 1 linear rail joint = 15-DOF.
+# Architecturally identical to ALOHA otherwise (state_t=11, chunk_size=50,
+# 3 cameras), but the action/proprio head is 1 dim larger.
+LINEARBOT_CONSTANTS = {
+    "NUM_ACTIONS_CHUNK": 50,
+    "ACTION_DIM": 15,
+    "PROPRIO_DIM": 15,
+}
+
 
 # Function to detect robot platform from command line arguments
 def detect_robot_platform():
     cmd_args = " ".join(sys.argv).lower()
 
-    if "libero" in cmd_args:
+    # Order matters: deploy.py for linearbot is invoked via the same
+    # `cosmos_policy.experiments.robot.aloha.deploy` entrypoint as ALOHA, so
+    # "aloha" is always present in sys.argv. Check linearbot first (it'll
+    # appear in --config or in the checkpoint path) so it wins over ALOHA.
+    # Allow `COSMOS_ROBOT_PLATFORM=LINEARBOT` as an explicit override too.
+    import os as _os
+    explicit = _os.environ.get("COSMOS_ROBOT_PLATFORM", "").strip().upper()
+    if explicit in ("LIBERO", "ROBOCASA", "ALOHA", "LINEARBOT"):
+        return explicit
+
+    if "linearbot" in cmd_args:
+        return "LINEARBOT"
+    elif "libero" in cmd_args:
         return "LIBERO"
     elif "robocasa" in cmd_args:
         return "ROBOCASA"
@@ -69,6 +90,8 @@ elif ROBOT_PLATFORM == "ROBOCASA":
     constants = ROBOCASA_CONSTANTS
 elif ROBOT_PLATFORM == "ALOHA":
     constants = ALOHA_CONSTANTS
+elif ROBOT_PLATFORM == "LINEARBOT":
+    constants = LINEARBOT_CONSTANTS
 
 # Assign constants to global variables
 NUM_ACTIONS_CHUNK = constants["NUM_ACTIONS_CHUNK"]
